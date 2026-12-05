@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="format-detection" content="telephone=no" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="theme-color" content="#0f3b45" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="ZENITTE" />
+  <title>ZENITTE CAPITAL</title>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="icones/icone-180.png" />
+  <link rel="icon" type="image/png" href="icones/icone-192.png" />
+  <link rel="stylesheet" href="tw-output.css" />
+  <style>
+    html, body, #root { height: 100%; }
+    body { padding-top: env(safe-area-inset-top); padding-bottom: env(safe-area-inset-bottom); -webkit-text-size-adjust: 100%; }
+    /* Ajustes de celular (só no app web; o Windows não usa este arquivo). */
+    @media (max-width: 767px) {
+      main .flex { flex-wrap: wrap; row-gap: 8px; }
+      main div:has(> table) { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+      main table { min-width: 600px; }
+      [role="dialog"], .fixed > div[class*="max-w-"] { max-width: calc(100vw - 16px) !important; }
+      input, select, textarea { font-size: 16px !important; } /* evita o zoom automático do iPhone ao digitar */
+    }
+    #carregando { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; font-family: -apple-system, sans-serif; color: #475569; }
+  </style>
+</head>
+<body class="bg-slate-50">
+  <div id="root"><div id="carregando">Abrindo o ZENITTE CAPITAL…</div></div>
+  <script src="app.js"></script>
+</body>
+</html>
