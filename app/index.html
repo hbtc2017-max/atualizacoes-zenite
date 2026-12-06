@@ -41,9 +41,19 @@
       table.zc-cartoes td.zc-larga { display: block; text-align: left !important; }
       table.zc-cartoes td > * { min-width: 0; max-width: 100%; }
       table.zc-cartoes tr:has(> td:only-child) { border-style: dashed; }
+      /* Abas (Em aberto, Depositados…): sempre numa linha só, ocupando a largura. */
+      main .inline-flex.overflow-hidden:has(> button:nth-child(3)) { display: flex !important; flex-wrap: nowrap !important; width: 100%; max-width: 100%; }
+      main .inline-flex.overflow-hidden:has(> button:nth-child(3)) > button { flex: 1 1 auto; min-width: 0; padding: 8px 3px !important; font-size: 11.5px !important; letter-spacing: -0.2px; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: clip; text-align: center; }
+      /* Listas em cartões: o quadro em volta some (evita borda dupla) e cada cartão fica branco. */
+      div:has(> table.zc-cartoes) { background: transparent !important; border: 0 !important; box-shadow: none !important; overflow: visible !important; }
+      table.zc-cartoes > tbody > tr:not([class*="bg-"]), table.zc-cartoes > tfoot > tr:not([class*="bg-"]) { background: #fff; }
+      table.zc-cartoes > tbody > tr, table.zc-cartoes > tfoot > tr { box-shadow: 0 1px 2px rgba(15, 23, 42, .04); }
       /* Formulários: um campo por linha no celular. */
       .grid:has(> * input:not([type="checkbox"]):not([type="radio"]), > * select, > * textarea) { grid-template-columns: minmax(0, 1fr) !important; }
       .grid > .col-span-2, .grid > [class*="col-span-"] { grid-column: auto !important; }
+    }
+    @media (max-width: 374px) {
+      main .inline-flex.overflow-hidden:has(> button:nth-child(3)) > button { font-size: 10px !important; letter-spacing: -0.3px; padding: 8px 1px !important; }
     }
     #carregando { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; font-family: -apple-system, sans-serif; color: #475569; }
   </style>
