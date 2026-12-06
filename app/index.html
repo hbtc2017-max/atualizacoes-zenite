@@ -20,11 +20,30 @@
     body { padding-top: env(safe-area-inset-top); padding-bottom: env(safe-area-inset-bottom); -webkit-text-size-adjust: 100%; }
     /* Ajustes de celular (só no app web; o Windows não usa este arquivo). */
     @media (max-width: 767px) {
+      html, body { overflow-x: hidden; }
       main .flex { flex-wrap: wrap; row-gap: 8px; }
-      main div:has(> table) { overflow-x: auto; -webkit-overflow-scrolling: touch; }
-      main table { min-width: 600px; }
-      [role="dialog"], .fixed > div[class*="max-w-"] { max-width: calc(100vw - 16px) !important; }
-      input, select, textarea { font-size: 16px !important; } /* evita o zoom automático do iPhone ao digitar */
+      main div:has(> table) { overflow-x: visible !important; }
+      .fixed > div[class*="max-w-"], [role="dialog"] { max-width: calc(100vw - 16px) !important; }
+      input, select, textarea { font-size: 16px !important; max-width: 100%; } /* evita o zoom automático do iPhone ao digitar */
+      /* Tabelas viram cartões: uma linha = um cartão, cada coluna com o nome ao lado do valor. */
+      table.zc-cartoes, table.zc-cartoes > tbody, table.zc-cartoes > tfoot, table.zc-cartoes > tbody > tr, table.zc-cartoes > tfoot > tr { display: block; width: 100% !important; min-width: 0 !important; }
+      table.zc-cartoes > thead { display: none; }
+      table.zc-cartoes > tbody > tr, table.zc-cartoes > tfoot > tr { border: 1px solid #e2e8f0; border-radius: 12px; margin: 0 0 10px; padding: 4px 12px; }
+      table.zc-cartoes > tbody > tr > td, table.zc-cartoes > tfoot > tr > td, table.zc-cartoes > tbody > tr > th, table.zc-cartoes > tfoot > tr > th {
+        display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; width: 100% !important; min-width: 0 !important;
+        padding: 7px 0 !important; border: 0 !important; border-bottom: 1px solid #f1f5f9 !important; text-align: right !important; white-space: normal !important; word-break: break-word;
+      }
+      table.zc-cartoes > tbody > tr > td:last-child, table.zc-cartoes > tfoot > tr > td:last-child { border-bottom: 0 !important; }
+      table.zc-cartoes td[data-rotulo], table.zc-cartoes th[data-rotulo] { display: grid; grid-template-columns: minmax(0, 40%) minmax(0, 1fr); column-gap: 12px; row-gap: 0; grid-auto-rows: min-content; align-items: start; align-content: start; justify-items: end; }
+      table.zc-cartoes td[data-rotulo]::before, table.zc-cartoes th[data-rotulo]::before { content: attr(data-rotulo); grid-column: 1; grid-row: 1 / span 6; justify-self: start; text-align: left; font-weight: 600; font-size: 13px; color: #64748b; }
+      table.zc-cartoes td[data-rotulo] > * { grid-column: 2; text-align: right; }
+      table.zc-cartoes td:not([data-rotulo]) { justify-content: flex-end; flex-wrap: wrap; }
+      table.zc-cartoes td.zc-larga { display: block; text-align: left !important; }
+      table.zc-cartoes td > * { min-width: 0; max-width: 100%; }
+      table.zc-cartoes tr:has(> td:only-child) { border-style: dashed; }
+      /* Formulários: um campo por linha no celular. */
+      .grid:has(> * input:not([type="checkbox"]):not([type="radio"]), > * select, > * textarea) { grid-template-columns: minmax(0, 1fr) !important; }
+      .grid > .col-span-2, .grid > [class*="col-span-"] { grid-column: auto !important; }
     }
     #carregando { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; font-family: -apple-system, sans-serif; color: #475569; }
   </style>
@@ -32,12 +51,51 @@
 <body class="bg-slate-50">
   <div id="root"><div id="carregando">Abrindo o ZENITTE CAPITAL…</div></div>
   <script>
-    // O iPhone deixa o arquivo ".backup" apagado no seletor quando o campo pede
-    // accept=".backup,.json". No app web o campo de restaurar aceita qualquer
-    // arquivo; o conteúdo continua validado antes de restaurar.
-    new MutationObserver(function () {
-      document.querySelectorAll('input[type="file"][accept*=".backup"]').forEach(function (el) { el.removeAttribute("accept"); });
-    }).observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ["accept"] });
+    (function () {
+      // 1) O iPhone deixa o arquivo ".backup" apagado no seletor quando o campo
+      //    pede accept=".backup,.json". No app web o campo de restaurar aceita
+      //    qualquer arquivo; o conteúdo continua validado antes de restaurar.
+      // 2) Celular: cada célula das tabelas recebe o nome da sua coluna
+      //    (data-rotulo), para a tabela virar cartões sem rolar para o lado.
+      function rotulosDoCabecalho(tabela) {
+        var linha = tabela.tHead && tabela.tHead.rows[tabela.tHead.rows.length - 1];
+        if (!linha) return null;
+        var rotulos = [];
+        for (var i = 0; i < linha.cells.length; i++) {
+          var c = linha.cells[i], txt = (c.innerText || c.textContent || "").replace(/\s+/g, " ").trim();
+          for (var k = 0; k < (c.colSpan || 1); k++) rotulos.push(txt);
+        }
+        return rotulos;
+      }
+      function ajustarTabela(tabela) {
+        var rotulos = rotulosDoCabecalho(tabela);
+        if (!rotulos) return;
+        tabela.classList.add("zc-cartoes");
+        var corpos = [].slice.call(tabela.tBodies);
+        if (tabela.tFoot) corpos.push(tabela.tFoot);
+        corpos.forEach(function (corpo) {
+          [].forEach.call(corpo.rows, function (tr) {
+            var col = 0;
+            [].forEach.call(tr.cells, function (td) {
+              var span = td.colSpan || 1, r = rotulos[col] || "";
+              if (span > 1 && span >= rotulos.length - 1) { td.classList.add("zc-larga"); td.removeAttribute("data-rotulo"); }
+              else if (r) { if (td.getAttribute("data-rotulo") !== r) td.setAttribute("data-rotulo", r); }
+              else td.removeAttribute("data-rotulo");
+              col += span;
+            });
+          });
+        });
+      }
+      var agendado = false;
+      function ajustarTudo() {
+        agendado = false;
+        document.querySelectorAll('input[type="file"][accept*=".backup"]').forEach(function (el) { el.removeAttribute("accept"); });
+        document.querySelectorAll("table").forEach(ajustarTabela);
+      }
+      new MutationObserver(function () {
+        if (!agendado) { agendado = true; requestAnimationFrame(ajustarTudo); }
+      }).observe(document.documentElement, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ["accept"] });
+    })();
   </script>
   <script src="app.js"></script>
 </body>
