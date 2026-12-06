@@ -62,6 +62,9 @@
       main .flex.items-center.gap-2.max-w-full:has(> .inline-flex) { width: 100%; }
       main .flex.items-center.gap-2.max-w-full > .inline-flex { flex: 1 1 auto; }
       main .flex.items-center.gap-2.max-w-full > .inline-flex > button { flex: 1 1 auto; text-align: center; }
+      /* Nova operação (1.7.15): no celular o botão fica logo abaixo do título, largura toda; o do cartão some. */
+      main [data-zc-nova="topo"] { display: flex !important; }
+      main [data-zc-nova="cartao"] { display: none !important; }
       /* Cartões de destaque (Capital disponível / Patrimônio líquido): sem vazio em volta do valor. */
       main .rounded-xl > .flex-1.flex.items-center.justify-center { min-height: 0 !important; padding: 4px 0 2px; }
       main .rounded-xl > .flex-1.flex.items-center.justify-center .text-3xl { font-size: 28px; }
