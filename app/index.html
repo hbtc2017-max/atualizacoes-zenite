@@ -48,6 +48,37 @@
       div:has(> table.zc-cartoes) { background: transparent !important; border: 0 !important; box-shadow: none !important; overflow: visible !important; }
       table.zc-cartoes > tbody > tr:not([class*="bg-"]), table.zc-cartoes > tfoot > tr:not([class*="bg-"]) { background: #fff; }
       table.zc-cartoes > tbody > tr, table.zc-cartoes > tfoot > tr { box-shadow: 0 1px 2px rgba(15, 23, 42, .04); }
+      /* Cartões: o 1º campo vira o título do cartão (cliente, mês, data…). */
+      table.zc-cartoes > tbody > tr > td:first-child[data-rotulo] { display: block; text-align: left !important; font-size: 15px; font-weight: 600; color: #1e293b; padding: 8px 0 6px !important; }
+      table.zc-cartoes > tbody > tr > td:first-child[data-rotulo]::before { content: none; }
+      table.zc-cartoes > tbody > tr > td:first-child[data-rotulo] > * { display: block; width: 100%; justify-self: stretch; text-align: left !important; margin: 2px 0 0 !important; font-weight: 400; }
+      /* Espaçamento geral mais justo no celular. */
+      main.p-6 { padding: 12px !important; }
+      main .space-y-4 > * + * { margin-top: 12px !important; }
+      main .gap-4 { gap: 12px !important; }
+      /* Dashboard */
+      main svg.lucide-bell, main svg.lucide-circle-user-round, main svg.lucide-bell + svg { display: none; }
+      main span.text-slate-300:has(+ svg.lucide-bell) { display: none; }
+      main .flex.items-center.gap-2.max-w-full:has(> .inline-flex) { width: 100%; }
+      main .flex.items-center.gap-2.max-w-full > .inline-flex { flex: 1 1 auto; }
+      main .flex.items-center.gap-2.max-w-full > .inline-flex > button { flex: 1 1 auto; text-align: center; }
+      /* Cartões de destaque (Capital disponível / Patrimônio líquido): sem vazio em volta do valor. */
+      main .rounded-xl > .flex-1.flex.items-center.justify-center { min-height: 0 !important; padding: 4px 0 2px; }
+      main .rounded-xl > .flex-1.flex.items-center.justify-center .text-3xl { font-size: 28px; }
+      /* Recursos sob gestão: some o "=" / "+" e as parcelas viram uma lista alinhada. */
+      main .rounded-xl span.text-lg.text-slate-300.font-light { display: none; }
+      main .rounded-xl .mt-auto.flex.flex-wrap.items-center { display: grid !important; grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: 14px !important; row-gap: 8px !important; }
+      main .rounded-xl .mt-auto.flex.flex-wrap.items-center > :nth-child(n+3) { grid-column: 1 / -1; }
+      main .rounded-xl .mt-auto.flex.flex-wrap.items-center > :nth-child(2) { font-size: 26px; }
+      main .rounded-xl .mt-auto.flex.flex-wrap.items-center .whitespace-nowrap { white-space: normal; }
+      /* Capital investido | A receber | Lucro: capital em cima, os outros dois lado a lado. */
+      main .rounded-xl > .grid.sm\:grid-cols-3 { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important; column-gap: 12px; row-gap: 14px; }
+      main .rounded-xl > .grid.sm\:grid-cols-3 > :first-child { grid-column: 1 / -1; padding-bottom: 12px; border-bottom: 1px solid #f1f5f9; }
+      main .rounded-xl > .grid.sm\:grid-cols-3 .ml-9 { margin-left: 0 !important; }
+      main .rounded-xl > .grid.sm\:grid-cols-3 > :not(:first-child) .text-xl { font-size: 18px; }
+      main .rounded-xl > .grid.sm\:grid-cols-3 > :first-child .ml-9 { margin-left: 36px !important; }
+      /* Títulos de seção e cartões com respiro igual. */
+      main .rounded-xl.p-4, main .rounded-md.p-4 { padding: 14px !important; }
       /* Formulários: um campo por linha no celular. */
       .grid:has(> * input:not([type="checkbox"]):not([type="radio"]), > * select, > * textarea) { grid-template-columns: minmax(0, 1fr) !important; }
       .grid > .col-span-2, .grid > [class*="col-span-"] { grid-column: auto !important; }
