@@ -31,6 +31,14 @@
 </head>
 <body class="bg-slate-50">
   <div id="root"><div id="carregando">Abrindo o ZENITTE CAPITAL…</div></div>
+  <script>
+    // O iPhone deixa o arquivo ".backup" apagado no seletor quando o campo pede
+    // accept=".backup,.json". No app web o campo de restaurar aceita qualquer
+    // arquivo; o conteúdo continua validado antes de restaurar.
+    new MutationObserver(function () {
+      document.querySelectorAll('input[type="file"][accept*=".backup"]').forEach(function (el) { el.removeAttribute("accept"); });
+    }).observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ["accept"] });
+  </script>
   <script src="app.js"></script>
 </body>
 </html>
