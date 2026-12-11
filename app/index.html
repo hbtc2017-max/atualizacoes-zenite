@@ -52,6 +52,35 @@
       table.zc-cartoes > tbody > tr > td:first-child[data-rotulo] { display: block; text-align: left !important; font-size: 15px; font-weight: 600; color: #1e293b; padding: 8px 0 6px !important; }
       table.zc-cartoes > tbody > tr > td:first-child[data-rotulo]::before { content: none; }
       table.zc-cartoes > tbody > tr > td:first-child[data-rotulo] > * { display: block; width: 100%; justify-self: stretch; text-align: left !important; margin: 2px 0 0 !important; font-weight: 400; }
+      /* Linhas compactas (1.7.17): nome, data e valor numa linha; tocar mostra os detalhes. */
+      table.zc-cartoes > tbody > tr[data-zc-linha] { padding: 0 12px !important; }
+      table.zc-cartoes > tbody > tr[data-zc-linha] > td { display: none !important; }
+      table.zc-cartoes > tbody > tr[data-zc-linha] > td.zc-resumo { display: flex !important; grid-template-columns: none; align-items: center; gap: 8px; padding: 11px 0 !important; border-bottom: 0 !important; text-align: left !important; cursor: pointer; }
+      table.zc-cartoes > tbody > tr[data-zc-linha] > td.zc-resumo::before { content: none !important; }
+      table.zc-cartoes > tbody > tr[data-zc-linha][data-zc-aberto] > td:not(.zc-resumo) { display: grid !important; }
+      table.zc-cartoes > tbody > tr[data-zc-linha][data-zc-aberto] > td:not(.zc-resumo):not([data-rotulo]) { display: flex !important; }
+      table.zc-cartoes > tbody > tr[data-zc-linha][data-zc-aberto] > td.zc-resumo { border-bottom: 1px solid #e2e8f0 !important; }
+      table.zc-cartoes > tbody > tr[data-zc-linha][data-zc-aberto] > td:not(.zc-resumo):first-of-type { font-size: 14px; font-weight: 400; }
+      .zc-r-nome { flex: 1 1 0; min-width: 0; font-size: 14px; font-weight: 500; color: #1e293b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .zc-r-data { font-size: 12px; color: #64748b; white-space: nowrap; }
+      .zc-r-data.zc-alerta { color: #b42318; font-weight: 500; }
+      .zc-r-valor { font-size: 13px; font-weight: 600; white-space: nowrap; text-align: right; min-width: 84px; color: #1e293b; }
+      .zc-r-seta { flex-shrink: 0; width: 28px; height: 28px; border: 1px solid #dbe1e7; border-radius: 6px; display: flex; align-items: center; justify-content: center; color: #64748b; }
+      .zc-r-seta svg { transition: transform .15s; }
+      tr[data-zc-aberto] .zc-r-seta svg, [data-zc-cal][data-zc-aberto] .zc-cal-seta svg { transform: rotate(180deg); }
+      /* Lucro Acumulado: cliente e lucro numa linha (tocar abre os detalhes, como antes). */
+      [data-zc-lucro] { flex-wrap: nowrap !important; align-items: center !important; padding: 11px 12px !important; column-gap: 8px !important; }
+      [data-zc-lucro] > div:first-child { flex: 1 1 0 !important; }
+      [data-zc-lucro] > div:first-child > div + div, [data-zc-lucro] > :nth-child(2), [data-zc-lucro] > :nth-child(4), [data-zc-lucro] > :nth-child(3) > .text-xs { display: none !important; }
+      [data-zc-lucro] > :nth-child(3) { min-width: 0 !important; }
+      /* Calendário: itens do dia numa linha; tocar mostra tipo, descrição e situação. */
+      [data-zc-cal] { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+      [data-zc-cal] > div:first-child { flex: 1 1 0; min-width: 0; align-items: center !important; }
+      [data-zc-cal] > div:first-child > div:first-child { min-width: 0; flex: 1 1 0; }
+      [data-zc-cal] .text-sm.font-medium { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      [data-zc-cal]:not([data-zc-aberto]) .text-xs.text-slate-500, [data-zc-cal]:not([data-zc-aberto]) div[style*="margin-top"] { display: none; }
+      [data-zc-cal][data-zc-aberto] > div:first-child { align-items: flex-start !important; }
+      [data-zc-cal][data-zc-aberto] .text-sm.font-medium { white-space: normal; }
       /* Espaçamento geral mais justo no celular. */
       main.p-6 { padding: 12px !important; }
       main .space-y-4 > * + * { margin-top: 12px !important; }
@@ -89,6 +118,8 @@
     @media (max-width: 374px) {
       main .inline-flex.overflow-hidden:has(> button:nth-child(3)) > button { font-size: 10px !important; letter-spacing: -0.3px; padding: 8px 1px !important; }
     }
+    .zc-resumo, .zc-cal-seta { display: none; }
+    @media (max-width: 767px) { .zc-cal-seta { display: flex; } }
     #carregando { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; font-family: -apple-system, sans-serif; color: #475569; }
   </style>
 </head>
@@ -121,6 +152,7 @@
           [].forEach.call(corpo.rows, function (tr) {
             var col = 0;
             [].forEach.call(tr.cells, function (td) {
+              if (td.classList.contains("zc-resumo")) return;
               var span = td.colSpan || 1, r = rotulos[col] || "";
               if (span > 1 && span >= rotulos.length - 1) { td.classList.add("zc-larga"); td.removeAttribute("data-rotulo"); }
               else if (r) { if (td.getAttribute("data-rotulo") !== r) td.setAttribute("data-rotulo", r); }
@@ -129,12 +161,111 @@
             });
           });
         });
+        compactarTabela(tabela, rotulos);
       }
+      // 3) Celular (1.7.17): nas listas, cada item vira UMA linha com nome, data
+      //    e valor; tocar na linha abre/fecha os detalhes (o cartão completo).
+      //    Só muda a aparência: os dados e os botões são os mesmos do app.
+      var SETA = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>';
+      var NOME = ["Cliente", "Credor", "Descrição"];
+      var DATA = ["Vencimento", "Compensação prevista", "Data"];
+      var VALOR = ["Saldo a receber", "Valor a receber", "Saldo devedor", "Lucro líquido", "Valor"];
+      function indice(rotulos, lista) {
+        for (var i = 0; i < lista.length; i++) { var k = rotulos.indexOf(lista[i]); if (k >= 0) return k; }
+        return -1;
+      }
+      function hojeISO() { var d = new Date(); return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2); }
+      function primeiraLinha(td) {
+        // Só a primeira linha do conteúdo (ex.: o nome, sem "Modalidade A" ou "Juros: 0% a.m." embaixo).
+        var el = td;
+        for (var volta = 0; el && volta < 8; volta++) {
+          var direto = [].filter.call(el.childNodes, function (n) { return n.nodeType === 3; }).map(function (n) { return n.textContent; }).join(" ").replace(/\s+/g, " ").trim();
+          if (direto) return direto;
+          var prox = [].filter.call(el.children, function (c) { return (c.textContent || "").trim(); })[0];
+          if (!prox) break;
+          el = prox;
+        }
+        return ((el || td).textContent || td.textContent || "").replace(/\s+/g, " ").trim();
+      }
+      function corDoValor(td) {
+        var alvo = td.querySelector("[class*='text-red'],[class*='text-rose'],[class*='text-emerald'],[class*='text-green'],[class*='text-amber']") || td;
+        var c = alvo.className || "";
+        if (/text-(red|rose)/.test(c) || /^\s*[-−]/.test(td.textContent)) return "#b42318";
+        if (/text-(emerald|green)/.test(c) || /^\s*\+/.test(td.textContent)) return "#2f7656";
+        return "";
+      }
+      function compactarTabela(tabela, rotulos) {
+        if (tabela.closest('[role="dialog"], .fixed')) return;
+        var iN = indice(rotulos, NOME), iD = indice(rotulos, DATA), iV = indice(rotulos, VALOR);
+        if (iN < 0 || iD < 0 || iV < 0) return;
+        var hoje = hojeISO();
+        [].forEach.call(tabela.tBodies, function (corpo) {
+          [].forEach.call(corpo.rows, function (tr) {
+            var celulas = [].filter.call(tr.cells, function (c) { return !c.classList.contains("zc-resumo"); });
+            if (celulas.length < 3 || celulas.some(function (c) { return (c.colSpan || 1) > 1; })) return;
+            var cN = celulas[iN], cD = celulas[iD], cV = celulas[iV];
+            if (!cN || !cD || !cV) return;
+            var nome = primeiraLinha(cN) || "—";
+            var mD = (cD.textContent || "").match(/\d{2}\/\d{2}\/\d{4}/), data = mD ? mD[0] : "";
+            var mV = (cV.textContent || "").replace(/\s+/g, " ").match(/[-−+]?\s?R\$\s?[\d.,]+/), valor = mV ? mV[0] : primeiraLinha(cV);
+            var texto = (tr.textContent || "").toLowerCase();
+            var alerta = /atrasad|devolvid|em atraso|vencid/.test(texto);
+            var iS = indice(rotulos, ["Status", "Situação"]), cS = iS >= 0 ? celulas[iS] : null;
+            if (!alerta && data && cS && /^aberto$/i.test((cS.textContent || "").trim())) {
+              var iso = data.slice(6) + "-" + data.slice(3, 5) + "-" + data.slice(0, 2);
+              if (iso < hoje) alerta = true;
+            }
+            var cor = corDoValor(cV);
+            var chave = nome + "|" + data + "|" + valor + "|" + alerta + "|" + cor;
+            var resumo = tr.querySelector(":scope > td.zc-resumo");
+            if (!resumo) {
+              resumo = document.createElement("td");
+              resumo.className = "zc-resumo";
+              tr.insertBefore(resumo, tr.firstChild);
+            }
+            if (resumo.getAttribute("data-chave") !== chave) {
+              resumo.setAttribute("data-chave", chave);
+              resumo.innerHTML = '<span class="zc-r-nome"></span><span class="zc-r-data"></span><span class="zc-r-valor"></span><span class="zc-r-seta" aria-label="Mostrar detalhes">' + SETA + "</span>";
+              resumo.children[0].textContent = nome;
+              resumo.children[1].textContent = data;
+              if (alerta) resumo.children[1].classList.add("zc-alerta");
+              resumo.children[2].textContent = valor;
+              if (cor) resumo.children[2].style.color = cor;
+            }
+            if (!tr.hasAttribute("data-zc-linha")) tr.setAttribute("data-zc-linha", "1");
+          });
+        });
+      }
+      function marcarListas() {
+        document.querySelectorAll("main button.w-full.text-left").forEach(function (b) {
+          if (!b.hasAttribute("data-zc-lucro") && /Acumulado após/.test(b.textContent)) b.setAttribute("data-zc-lucro", "1");
+        });
+        document.querySelectorAll('div.rounded-md.border[style*="10px 12px"]').forEach(function (d) {
+          if (d.hasAttribute("data-zc-cal") || !d.querySelector(".text-sm.font-medium") || !/R\$/.test((d.querySelector(".text-sm.font-semibold") || {}).textContent || "")) return;
+          d.setAttribute("data-zc-cal", "1");
+          var s = document.createElement("span");
+          s.className = "zc-r-seta zc-cal-seta"; s.innerHTML = SETA; d.appendChild(s);
+        });
+      }
+      document.addEventListener("click", function (e) {
+        if (!window.matchMedia("(max-width: 767px)").matches) return;
+        var alvo = e.target;
+        var tr = alvo.closest && alvo.closest("tr[data-zc-linha]");
+        if (tr) {
+          if (!alvo.closest(".zc-resumo")) return; // botões dos detalhes funcionam normalmente
+          e.preventDefault(); e.stopPropagation();
+          if (tr.hasAttribute("data-zc-aberto")) tr.removeAttribute("data-zc-aberto"); else tr.setAttribute("data-zc-aberto", "1");
+          return;
+        }
+        var cal = alvo.closest && alvo.closest("[data-zc-cal]");
+        if (cal) { if (cal.hasAttribute("data-zc-aberto")) cal.removeAttribute("data-zc-aberto"); else cal.setAttribute("data-zc-aberto", "1"); }
+      }, true);
       var agendado = false;
       function ajustarTudo() {
         agendado = false;
         document.querySelectorAll('input[type="file"][accept*=".backup"]').forEach(function (el) { el.removeAttribute("accept"); });
         document.querySelectorAll("table").forEach(ajustarTabela);
+        marcarListas();
       }
       new MutationObserver(function () {
         if (!agendado) { agendado = true; requestAnimationFrame(ajustarTudo); }
