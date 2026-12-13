@@ -52,6 +52,12 @@
       table.zc-cartoes > tbody > tr > td:first-child[data-rotulo] { display: block; text-align: left !important; font-size: 15px; font-weight: 600; color: #1e293b; padding: 8px 0 6px !important; }
       table.zc-cartoes > tbody > tr > td:first-child[data-rotulo]::before { content: none; }
       table.zc-cartoes > tbody > tr > td:first-child[data-rotulo] > * { display: block; width: 100%; justify-self: stretch; text-align: left !important; margin: 2px 0 0 !important; font-weight: 400; }
+      /* Vencimentos (1.7.17): blocos coloridos por situação; meses como subtítulos simples. */
+      table.zc-cartoes > tbody > tr[data-zc-espaco] { display: none !important; }
+      table.zc-cartoes > tbody > tr:has(> td[data-zc-secao]) { border: 0 !important; padding: 0 !important; background: transparent !important; box-shadow: none !important; margin: 14px 0 8px !important; overflow: hidden; border-radius: 10px !important; }
+      table.zc-cartoes > tbody > tr > td[data-zc-secao] { padding: 0 !important; border: 0 !important; }
+      table.zc-cartoes > tbody > tr > td[data-zc-secao] > button { border-radius: 10px; }
+      table.zc-cartoes > tbody > tr.bg-slate-50:has(> td.zc-larga:only-child) { border: 0 !important; background: transparent !important; box-shadow: none !important; padding: 2px 4px !important; margin: 0 0 6px !important; }
       /* Linhas compactas (1.7.17): nome, data e valor numa linha; tocar mostra os detalhes. */
       table.zc-cartoes > tbody > tr[data-zc-linha] { padding: 0 12px !important; }
       table.zc-cartoes > tbody > tr[data-zc-linha] > td { display: none !important; }
@@ -67,20 +73,12 @@
       .zc-r-valor { font-size: 13px; font-weight: 600; white-space: nowrap; text-align: right; min-width: 84px; color: #1e293b; }
       .zc-r-seta { flex-shrink: 0; width: 28px; height: 28px; border: 1px solid #dbe1e7; border-radius: 6px; display: flex; align-items: center; justify-content: center; color: #64748b; }
       .zc-r-seta svg { transition: transform .15s; }
-      tr[data-zc-aberto] .zc-r-seta svg, [data-zc-cal][data-zc-aberto] .zc-cal-seta svg { transform: rotate(180deg); }
+      tr[data-zc-aberto] .zc-r-seta svg { transform: rotate(180deg); }
       /* Lucro Acumulado: cliente e lucro numa linha (tocar abre os detalhes, como antes). */
       [data-zc-lucro] { flex-wrap: nowrap !important; align-items: center !important; padding: 11px 12px !important; column-gap: 8px !important; }
       [data-zc-lucro] > div:first-child { flex: 1 1 0 !important; }
       [data-zc-lucro] > div:first-child > div + div, [data-zc-lucro] > :nth-child(2), [data-zc-lucro] > :nth-child(4), [data-zc-lucro] > :nth-child(3) > .text-xs { display: none !important; }
       [data-zc-lucro] > :nth-child(3) { min-width: 0 !important; }
-      /* Calendário: itens do dia numa linha; tocar mostra tipo, descrição e situação. */
-      [data-zc-cal] { display: flex; align-items: center; gap: 8px; cursor: pointer; }
-      [data-zc-cal] > div:first-child { flex: 1 1 0; min-width: 0; align-items: center !important; }
-      [data-zc-cal] > div:first-child > div:first-child { min-width: 0; flex: 1 1 0; }
-      [data-zc-cal] .text-sm.font-medium { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-      [data-zc-cal]:not([data-zc-aberto]) .text-xs.text-slate-500, [data-zc-cal]:not([data-zc-aberto]) div[style*="margin-top"] { display: none; }
-      [data-zc-cal][data-zc-aberto] > div:first-child { align-items: flex-start !important; }
-      [data-zc-cal][data-zc-aberto] .text-sm.font-medium { white-space: normal; }
       /* Espaçamento geral mais justo no celular. */
       main.p-6 { padding: 12px !important; }
       main .space-y-4 > * + * { margin-top: 12px !important; }
@@ -118,8 +116,7 @@
     @media (max-width: 374px) {
       main .inline-flex.overflow-hidden:has(> button:nth-child(3)) > button { font-size: 10px !important; letter-spacing: -0.3px; padding: 8px 1px !important; }
     }
-    .zc-resumo, .zc-cal-seta { display: none; }
-    @media (max-width: 767px) { .zc-cal-seta { display: flex; } }
+    .zc-resumo { display: none; }
     #carregando { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; font-family: -apple-system, sans-serif; color: #475569; }
   </style>
 </head>
@@ -240,12 +237,6 @@
         document.querySelectorAll("main button.w-full.text-left").forEach(function (b) {
           if (!b.hasAttribute("data-zc-lucro") && /Acumulado após/.test(b.textContent)) b.setAttribute("data-zc-lucro", "1");
         });
-        document.querySelectorAll('div.rounded-md.border[style*="10px 12px"]').forEach(function (d) {
-          if (d.hasAttribute("data-zc-cal") || !d.querySelector(".text-sm.font-medium") || !/R\$/.test((d.querySelector(".text-sm.font-semibold") || {}).textContent || "")) return;
-          d.setAttribute("data-zc-cal", "1");
-          var s = document.createElement("span");
-          s.className = "zc-r-seta zc-cal-seta"; s.innerHTML = SETA; d.appendChild(s);
-        });
       }
       document.addEventListener("click", function (e) {
         if (!window.matchMedia("(max-width: 767px)").matches) return;
@@ -257,8 +248,6 @@
           if (tr.hasAttribute("data-zc-aberto")) tr.removeAttribute("data-zc-aberto"); else tr.setAttribute("data-zc-aberto", "1");
           return;
         }
-        var cal = alvo.closest && alvo.closest("[data-zc-cal]");
-        if (cal) { if (cal.hasAttribute("data-zc-aberto")) cal.removeAttribute("data-zc-aberto"); else cal.setAttribute("data-zc-aberto", "1"); }
       }, true);
       var agendado = false;
       function ajustarTudo() {
