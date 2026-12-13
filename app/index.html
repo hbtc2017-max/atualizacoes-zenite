@@ -57,7 +57,15 @@
       table.zc-cartoes > tbody > tr:has(> td[data-zc-secao]) { border: 0 !important; padding: 0 !important; background: transparent !important; box-shadow: none !important; margin: 14px 0 8px !important; overflow: hidden; border-radius: 10px !important; }
       table.zc-cartoes > tbody > tr > td[data-zc-secao] { padding: 0 !important; border: 0 !important; }
       table.zc-cartoes > tbody > tr > td[data-zc-secao] > button { border-radius: 10px; }
-      table.zc-cartoes > tbody > tr.bg-slate-50:has(> td.zc-larga:only-child) { border: 0 !important; background: transparent !important; box-shadow: none !important; padding: 2px 4px !important; margin: 0 0 6px !important; }
+      /* Cada bloco é UMA caixa: título no topo, meses e itens dentro, cantos arredondados só nas pontas. */
+      table.zc-cartoes:has(td[data-zc-secao]) > tbody > tr { margin: 0 !important; border-radius: 0 !important; box-shadow: none !important; border: 1px solid #dfe3e8 !important; border-top: 1px solid #eef0f3 !important; }
+      table.zc-cartoes:has(td[data-zc-secao]) > tbody > tr:has(> td[data-zc-secao]) { margin-top: 16px !important; border-top: 1px solid #dfe3e8 !important; border-radius: 12px 12px 0 0 !important; overflow: hidden; padding: 0 !important; background: transparent !important; }
+      table.zc-cartoes:has(td[data-zc-secao]) > tbody > tr:first-child:has(> td[data-zc-secao]) { margin-top: 4px !important; }
+      table.zc-cartoes:has(td[data-zc-secao]) > tbody > tr > td[data-zc-secao] > button { border-radius: 0 !important; }
+      table.zc-cartoes:has(td[data-zc-secao]) > tbody > tr.bg-slate-50:has(> td.zc-larga:only-child) { background: #f8fafc !important; padding: 6px 12px !important; }
+      table.zc-cartoes:has(td[data-zc-secao]) > tbody > tr.bg-slate-50 > td.zc-larga { padding: 0 !important; font-size: 11px; }
+      table.zc-cartoes:has(td[data-zc-secao]) > tbody > tr:has(+ tr[data-zc-espaco]), table.zc-cartoes:has(td[data-zc-secao]) > tbody > tr:last-child { border-radius: 0 0 12px 12px !important; }
+      table.zc-cartoes:has(td[data-zc-secao]) > tbody > tr:has(> td[data-zc-secao]):has(+ tr[data-zc-espaco]), table.zc-cartoes:has(td[data-zc-secao]) > tbody > tr:last-child:has(> td[data-zc-secao]) { border-radius: 12px !important; }
       /* Linhas compactas (1.7.17): nome, data e valor numa linha; tocar mostra os detalhes. */
       table.zc-cartoes > tbody > tr[data-zc-linha] { padding: 0 12px !important; }
       table.zc-cartoes > tbody > tr[data-zc-linha] > td { display: none !important; }
