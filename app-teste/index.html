@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="format-detection" content="telephone=no" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="theme-color" content="#0f3b45" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="ZENITTE" />
+  <title>ZENITTE TESTE</title>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="icones/icone-180.png" />
+  <link rel="icon" type="image/png" href="icones/icone-192.png" />
+  <link rel="stylesheet" href="tw-output.css" />
+  <style>
+    html, body, #root { height: 100%; }
+    body { padding-top: env(safe-area-inset-top); padding-bottom: env(safe-area-inset-bottom); -webkit-text-size-adjust: 100%; }
+    /* Ajustes de celular (só no app web; o Windows não usa este arquivo). */
+    @media (max-width: 767px) {
+      html, body { overflow-x: hidden; }
+      main .flex { flex-wrap: wrap; row-gap: 8px; }
+      main div:has(> table) { overflow-x: visible !important; }
+      .fixed > div[class*="max-w-"], [role="dialog"] { max-width: calc(100vw - 16px) !important; }
+      input, select, textarea { font-size: 16px !important; max-width: 100%; } /* evita o zoom automático do iPhone ao digitar */
+      /* Tabelas viram cartões: uma linha = um cartão, cada coluna com o nome ao lado do valor. */
+      table.zc-cartoes, table.zc-cartoes > tbody, table.zc-cartoes > tfoot, table.zc-cartoes > tbody > tr, table.zc-cartoes > tfoot > tr { display: block; width: 100% !important; min-width: 0 !important; }
+      table.zc-cartoes > thead { display: none; }
+      table.zc-cartoes > tbody > tr, table.zc-cartoes > tfoot > tr { border: 1px solid #e2e8f0; border-radius: 12px; margin: 0 0 10px; padding: 4px 12px; }
+      table.zc-cartoes > tbody > tr > td, table.zc-cartoes > tfoot > tr > td, table.zc-cartoes > tbody > tr > th, table.zc-cartoes > tfoot > tr > th {
+        display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; width: 100% !important; min-width: 0 !important;
+        padding: 7px 0 !important; border: 0 !important; border-bottom: 1px solid #f1f5f9 !important; text-align: right !important; white-space: normal !important; word-break: break-word;
+      }
+      table.zc-cartoes > tbody > tr > td:last-child, table.zc-cartoes > tfoot > tr > td:last-child { border-bottom: 0 !important; }
+      table.zc-cartoes td[data-rotulo], table.zc-cartoes th[data-rotulo] { display: grid; grid-template-columns: minmax(0, 40%) minmax(0, 1fr); column-gap: 12px; row-gap: 0; grid-auto-rows: min-content; align-items: start; align-content: start; justify-items: end; }
+      table.zc-cartoes td[data-rotulo]::before, table.zc-cartoes th[data-rotulo]::before { content: attr(data-rotulo); grid-column: 1; grid-row: 1 / span 6; justify-self: start; text-align: left; font-weight: 600; font-size: 13px; color: #64748b; }
+      table.zc-cartoes td[data-rotulo] > * { grid-column: 2; text-align: right; }
+      table.zc-cartoes td:not([data-rotulo]) { justify-content: flex-end; flex-wrap: wrap; }
+      table.zc-cartoes td.zc-larga { display: block; text-align: left !important; }
+      table.zc-cartoes td > * { min-width: 0; max-width: 100%; }
+      table.zc-cartoes tr:has(> td:only-child) { border-style: dashed; }
+      /* Abas (Em aberto, Depositados…): sempre numa linha só, ocupando a largura. */
+      main .inline-flex.overflow-hidden:has(> button:nth-child(3)) { display: flex !important; flex-wrap: nowrap !important; width: 100%; max-width: 100%; }
+      main .inline-flex.overflow-hidden:has(> button:nth-child(3)) > button { flex: 1 1 auto; min-width: 0; padding: 8px 3px !important; font-size: 11.5px !important; letter-spacing: -0.2px; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: clip; text-align: center; }
+      /* Listas em cartões: o quadro em volta some (evita borda dupla) e cada cartão fica branco. */
+      div:has(> table.zc-cartoes) { background: transparent !important; border: 0 !important; box-shadow: none !important; overflow: visible !important; }
+      table.zc-cartoes > tbody > tr:not([class*="bg-"]), table.zc-cartoes > tfoot > tr:not([class*="bg-"]) { background: #fff; }
+      table.zc-cartoes > tbody > tr, table.zc-cartoes > tfoot > tr { box-shadow: 0 1px 2px rgba(15, 23, 42, .04); }
+      /* Cartões: o 1º campo vira o título do cartão (cliente, mês, data…). */
+      table.zc-cartoes > tbody > tr > td:first-child[data-rotulo] { display: block; text-align: left !important; font-size: 15px; font-weight: 600; color: #1e293b; padding: 8px 0 6px !important; }
+      table.zc-cartoes > tbody > tr > td:first-child[data-rotulo]::before { content: none; }
+      table.zc-cartoes > tbody > tr > td:first-child[data-rotulo] > * { display: block; width: 100%; justify-self: stretch; text-align: left !important; margin: 2px 0 0 !important; font-weight: 400; }
+      /* Vencimentos (1.7.17): blocos coloridos por situação; meses como subtítulos simples. */
+      table.zc-cartoes > tbody > tr[data-zc-espaco] { display: none !important; }
+      table.zc-cartoes > tbody > tr:has(> td[data-zc-secao]) { border: 0 !important; padding: 0 !important; background: transparent !important; box-shadow: none !important; margin: 14px 0 8px !important; overflow: hidden; border-radius: 10px !important; }
+      table.zc-cartoes > tbody > tr > td[data-zc-secao] { padding: 0 !important; border: 0 !important; }
+      table.zc-cartoes > tbody > tr > td[data-zc-secao] > button { border-radius: 10px; }
+      /* Cada bloco é UMA caixa: título no topo, meses e itens dentro, cantos arredondados só nas pontas. */
+      table.zc-cartoes:has(td[data-zc-secao]) > tbody > tr { margin: 0 !important; border-radius: 0 !important; box-shadow: none !important; border: 1px solid #dfe3e8 !important; border-top: 1px solid #eef0f3 !important; }
+      table.zc-cartoes:has(td[data-zc-secao]) > tbody > tr:has(> td[data-zc-secao]) { margin-top: 16px !important; border-top: 1px solid #dfe3e8 !important; border-radius: 12px 12px 0 0 !important; overflow: hidden; padding: 0 !important; background: transparent !important; }
+      table.zc-cartoes:has(td[data-zc-secao]) > tbody > tr:first-child:has(> td[data-zc-secao]) { margin-top: 4px !important; }
+      table.zc-cartoes:has(td[data-zc-secao]) > tbody > tr > td[data-zc-secao] > button { border-radius: 0 !important; }
+      table.zc-cartoes:has(td[data-zc-secao]) > tbody > tr.bg-slate-50:has(> td.zc-larga:only-child) { background: #f8fafc !important; padding: 6px 12px !important; }
+      table.zc-cartoes:has(td[data-zc-secao]) > tbody > tr.bg-slate-50 > td.zc-larga { padding: 0 !important; font-size: 11px; }
+      table.zc-cartoes:has(td[data-zc-secao]) > tbody > tr:has(+ tr[data-zc-espaco]), table.zc-cartoes:has(td[data-zc-secao]) > tbody > tr:last-child { border-radius: 0 0 12px 12px !important; }
+      table.zc-cartoes:has(td[data-zc-secao]) > tbody > tr:has(> td[data-zc-secao]):has(+ tr[data-zc-espaco]), table.zc-cartoes:has(td[data-zc-secao]) > tbody > tr:last-child:has(> td[data-zc-secao]) { border-radius: 12px !important; }
+      /* Linhas compactas (1.7.17): nome, data e valor numa linha; tocar mostra os detalhes. */
+      table.zc-cartoes > tbody > tr[data-zc-linha] { padding: 0 12px !important; }
+      table.zc-cartoes > tbody > tr[data-zc-linha] > td { display: none !important; }
+      table.zc-cartoes > tbody > tr[data-zc-linha] > td.zc-resumo { display: flex !important; grid-template-columns: none; align-items: center; gap: 8px; padding: 11px 0 !important; border-bottom: 0 !important; text-align: left !important; cursor: pointer; }
+      table.zc-cartoes > tbody > tr[data-zc-linha] > td.zc-resumo::before { content: none !important; }
+      table.zc-cartoes > tbody > tr[data-zc-linha][data-zc-aberto] > td:not(.zc-resumo) { display: grid !important; }
+      table.zc-cartoes > tbody > tr[data-zc-linha][data-zc-aberto] > td:not(.zc-resumo):not([data-rotulo]) { display: flex !important; }
+      table.zc-cartoes > tbody > tr[data-zc-linha][data-zc-aberto] > td.zc-resumo { border-bottom: 1px solid #e2e8f0 !important; }
+      table.zc-cartoes > tbody > tr[data-zc-linha][data-zc-aberto] > td:not(.zc-resumo):first-of-type { font-size: 14px; font-weight: 400; }
+      .zc-r-nome { flex: 1 1 0; min-width: 0; font-size: 14px; font-weight: 500; color: #1e293b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .zc-r-data { font-size: 12px; color: #64748b; white-space: nowrap; }
+      .zc-r-data.zc-alerta { color: #b42318; font-weight: 500; }
+      .zc-r-sub { display: block; margin-top: 2px; font-size: 12px; font-weight: 500; color: #64748b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .zc-r-sub[data-tom="pendente"] { color: #b45309; }
+      .zc-r-sub[data-tom="alerta"] { color: #b42318; }
+      .zc-r-valor { font-size: 13px; font-weight: 600; white-space: nowrap; text-align: right; min-width: 84px; color: #1e293b; }
+      .zc-r-seta { flex-shrink: 0; width: 28px; height: 28px; border: 1px solid #dbe1e7; border-radius: 6px; display: flex; align-items: center; justify-content: center; color: #64748b; }
+      .zc-r-seta svg { transition: transform .15s; }
+      tr[data-zc-aberto] .zc-r-seta svg { transform: rotate(180deg); }
+      /* Lucro Acumulado: cliente e lucro numa linha (tocar abre os detalhes, como antes). */
+      [data-zc-lucro] { flex-wrap: nowrap !important; align-items: center !important; padding: 11px 12px !important; column-gap: 8px !important; }
+      [data-zc-lucro] > div:first-child { flex: 1 1 0 !important; }
+      [data-zc-lucro] > div:first-child > div + div, [data-zc-lucro] > :nth-child(2), [data-zc-lucro] > :nth-child(4), [data-zc-lucro] > :nth-child(3) > .text-xs { display: none !important; }
+      [data-zc-lucro] > :nth-child(3) { min-width: 0 !important; }
+      /* Espaçamento geral mais justo no celular. */
+      main.p-6 { padding: 12px !important; }
+      main .space-y-4 > * + * { margin-top: 12px !important; }
+      main .gap-4 { gap: 12px !important; }
+      /* Dashboard */
+      main svg.lucide-bell, main svg.lucide-circle-user-round, main svg.lucide-bell + svg { display: none; }
+      main span.text-slate-300:has(+ svg.lucide-bell) { display: none; }
+      main .flex.items-center.gap-2.max-w-full:has(> .inline-flex) { width: 100%; }
+      main .flex.items-center.gap-2.max-w-full > .inline-flex { flex: 1 1 auto; }
+      main .flex.items-center.gap-2.max-w-full > .inline-flex > button { flex: 1 1 auto; text-align: center; }
+      /* Nova operação (1.7.15): no celular o botão fica logo abaixo do título, largura toda; o do cartão some. */
+      main [data-zc-nova="topo"] { display: flex !important; }
+      main [data-zc-nova="cartao"] { display: none !important; }
+      /* Cartões de destaque (Capital disponível / Patrimônio líquido): sem vazio em volta do valor. */
+      main .rounded-xl > .flex-1.flex.items-center.justify-center { min-height: 0 !important; padding: 4px 0 2px; }
+      main .rounded-xl > .flex-1.flex.items-center.justify-center .text-3xl { font-size: 28px; }
+      /* Recursos sob gestão: some o "=" / "+" e as parcelas viram uma lista alinhada. */
+      main .rounded-xl span.text-lg.text-slate-300.font-light { display: none; }
+      main .rounded-xl .mt-auto.flex.flex-wrap.items-center { display: grid !important; grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: 14px !important; row-gap: 8px !important; }
+      main .rounded-xl .mt-auto.flex.flex-wrap.items-center > :nth-child(n+3) { grid-column: 1 / -1; }
+      main .rounded-xl .mt-auto.flex.flex-wrap.items-center > :nth-child(2) { font-size: 26px; }
+      main .rounded-xl .mt-auto.flex.flex-wrap.items-center .whitespace-nowrap { white-space: normal; }
+      /* Capital investido | A receber | Lucro: capital em cima, os outros dois lado a lado. */
+      main .rounded-xl > .grid.sm\:grid-cols-3 { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important; column-gap: 12px; row-gap: 14px; }
+      main .rounded-xl > .grid.sm\:grid-cols-3 > :first-child { grid-column: 1 / -1; padding-bottom: 12px; border-bottom: 1px solid #f1f5f9; }
+      main .rounded-xl > .grid.sm\:grid-cols-3 .ml-9 { margin-left: 0 !important; }
+      main .rounded-xl > .grid.sm\:grid-cols-3 > :not(:first-child) .text-xl { font-size: 18px; }
+      main .rounded-xl > .grid.sm\:grid-cols-3 > :first-child .ml-9 { margin-left: 36px !important; }
+      /* Títulos de seção e cartões com respiro igual. */
+      main .rounded-xl.p-4, main .rounded-md.p-4 { padding: 14px !important; }
+      /* Formulários: um campo por linha no celular. */
+      .grid:has(> * input:not([type="checkbox"]):not([type="radio"]), > * select, > * textarea) { grid-template-columns: minmax(0, 1fr) !important; }
+      .grid > .col-span-2, .grid > [class*="col-span-"] { grid-column: auto !important; }
+    }
+    @media (max-width: 374px) {
+      main .inline-flex.overflow-hidden:has(> button:nth-child(3)) > button { font-size: 10px !important; letter-spacing: -0.3px; padding: 8px 1px !important; }
+    }
+    .zc-resumo { display: none; }
+    #carregando { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; font-family: -apple-system, sans-serif; color: #475569; }
+  </style>
+</head>
+<body class="bg-slate-50">
+  <div id="root"><div id="carregando">Abrindo o ZENITTE CAPITAL…</div></div>
+  <script>
+    (function () {
+      // 1) O iPhone deixa o arquivo ".backup" apagado no seletor quando o campo
+      //    pede accept=".backup,.json". No app web o campo de restaurar aceita
+      //    qualquer arquivo; o conteúdo continua validado antes de restaurar.
+      // 2) Celular: cada célula das tabelas recebe o nome da sua coluna
+      //    (data-rotulo), para a tabela virar cartões sem rolar para o lado.
+      function rotulosDoCabecalho(tabela) {
+        var linha = tabela.tHead && tabela.tHead.rows[tabela.tHead.rows.length - 1];
+        if (!linha) return null;
+        var rotulos = [];
+        for (var i = 0; i < linha.cells.length; i++) {
+          var c = linha.cells[i], txt = (c.innerText || c.textContent || "").replace(/\s+/g, " ").trim();
+          for (var k = 0; k < (c.colSpan || 1); k++) rotulos.push(txt);
+        }
+        return rotulos;
+      }
+      function ajustarTabela(tabela) {
+        var rotulos = rotulosDoCabecalho(tabela);
+        if (!rotulos) return;
+        tabela.classList.add("zc-cartoes");
+        var corpos = [].slice.call(tabela.tBodies);
+        if (tabela.tFoot) corpos.push(tabela.tFoot);
+        corpos.forEach(function (corpo) {
+          [].forEach.call(corpo.rows, function (tr) {
+            var col = 0;
+            [].forEach.call(tr.cells, function (td) {
+              if (td.classList.contains("zc-resumo")) return;
+              var span = td.colSpan || 1, r = rotulos[col] || "";
+              if (span > 1 && span >= rotulos.length - 1) { td.classList.add("zc-larga"); td.removeAttribute("data-rotulo"); }
+              else if (r) { if (td.getAttribute("data-rotulo") !== r) td.setAttribute("data-rotulo", r); }
+              else td.removeAttribute("data-rotulo");
+              col += span;
+            });
+          });
+        });
+        compactarTabela(tabela, rotulos);
+      }
+      // 3) Celular (1.7.17): nas listas, cada item vira UMA linha com nome, data
+      //    e valor; tocar na linha abre/fecha os detalhes (o cartão completo).
+      //    Só muda a aparência: os dados e os botões são os mesmos do app.
+      var SETA = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>';
+      var NOME = ["Cliente", "Credor", "Descrição"];
+      var DATA = ["Vencimento", "Compensação prevista", "Data"];
+      var VALOR = ["Saldo a receber", "Valor a receber", "Saldo devedor", "Lucro líquido", "Valor"];
+      function indice(rotulos, lista) {
+        for (var i = 0; i < lista.length; i++) { var k = rotulos.indexOf(lista[i]); if (k >= 0) return k; }
+        return -1;
+      }
+      function hojeISO() { var d = new Date(); return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2); }
+      function primeiraLinha(td) {
+        // Só a primeira linha do conteúdo (ex.: o nome, sem "Modalidade A" ou "Juros: 0% a.m." embaixo).
+        var el = td;
+        for (var volta = 0; el && volta < 8; volta++) {
+          var direto = [].filter.call(el.childNodes, function (n) { return n.nodeType === 3; }).map(function (n) { return n.textContent; }).join(" ").replace(/\s+/g, " ").trim();
+          if (direto) return direto;
+          var prox = [].filter.call(el.children, function (c) { return (c.textContent || "").trim(); })[0];
+          if (!prox) break;
+          el = prox;
+        }
+        return ((el || td).textContent || td.textContent || "").replace(/\s+/g, " ").trim();
+      }
+      function corDoValor(td) {
+        var alvo = td.querySelector("[class*='text-red'],[class*='text-rose'],[class*='text-emerald'],[class*='text-green'],[class*='text-amber']") || td;
+        var c = alvo.className || "";
+        if (/text-(red|rose)/.test(c) || /^\s*[-−]/.test(td.textContent)) return "#b42318";
+        if (/text-(emerald|green)/.test(c) || /^\s*\+/.test(td.textContent)) return "#2f7656";
+        return "";
+      }
+      function compactarTabela(tabela, rotulos) {
+        if (tabela.closest('[role="dialog"], .fixed')) return;
+        var iN = indice(rotulos, NOME), iD = indice(rotulos, DATA), iV = indice(rotulos, VALOR);
+        if (iN < 0 || iD < 0 || iV < 0) return;
+        var hoje = hojeISO();
+        [].forEach.call(tabela.tBodies, function (corpo) {
+          [].forEach.call(corpo.rows, function (tr) {
+            var celulas = [].filter.call(tr.cells, function (c) { return !c.classList.contains("zc-resumo"); });
+            if (celulas.length < 3 || celulas.some(function (c) { return (c.colSpan || 1) > 1; })) return;
+            var cN = celulas[iN], cD = celulas[iD], cV = celulas[iV];
+            if (!cN || !cD || !cV) return;
+            var nome = primeiraLinha(cN) || "—";
+            var mD = (cD.textContent || "").match(/\d{2}\/\d{2}\/\d{4}/), data = mD ? mD[0] : "";
+            var mV = (cV.textContent || "").replace(/\s+/g, " ").match(/[-−+]?\s?R\$\s?[\d.,]+/), valor = mV ? mV[0] : primeiraLinha(cV);
+            var texto = (tr.textContent || "").toLowerCase();
+            // Com linha extra (data-zc-sub), o aviso fica nela; a data só fica
+            // vermelha se ela mesma já passou.
+            var alerta = !tr.hasAttribute("data-zc-sub") && /atrasad|devolvid|em atraso|vencid/.test(texto);
+            var iS = indice(rotulos, ["Status", "Situação"]), cS = iS >= 0 ? celulas[iS] : null;
+            if (!alerta && data && cS && /^aberto$/i.test((cS.textContent || "").trim())) {
+              var iso = data.slice(6) + "-" + data.slice(3, 5) + "-" + data.slice(0, 2);
+              if (iso < hoje) alerta = true;
+            }
+            var cor = corDoValor(cV);
+            // Linha extra opcional no resumo (ex.: tipo de pagamento das Obrigações).
+            var sub = tr.getAttribute("data-zc-sub") || "", tom = tr.getAttribute("data-zc-sub-tom") || "";
+            var chave = nome + "|" + data + "|" + valor + "|" + alerta + "|" + cor + "|" + sub + "|" + tom;
+            var resumo = tr.querySelector(":scope > td.zc-resumo");
+            if (!resumo) {
+              resumo = document.createElement("td");
+              resumo.className = "zc-resumo";
+              tr.insertBefore(resumo, tr.firstChild);
+            }
+            if (resumo.getAttribute("data-chave") !== chave) {
+              resumo.setAttribute("data-chave", chave);
+              resumo.innerHTML = '<span class="zc-r-nome"></span><span class="zc-r-data"></span><span class="zc-r-valor"></span><span class="zc-r-seta" aria-label="Mostrar detalhes">' + SETA + "</span>";
+              resumo.children[0].textContent = nome;
+              if (sub) { var el = document.createElement("small"); el.className = "zc-r-sub"; if (tom) el.setAttribute("data-tom", tom); el.textContent = sub; resumo.children[0].appendChild(el); }
+              resumo.children[1].textContent = data;
+              if (alerta) resumo.children[1].classList.add("zc-alerta");
+              resumo.children[2].textContent = valor;
+              if (cor) resumo.children[2].style.color = cor;
+            }
+            if (!tr.hasAttribute("data-zc-linha")) tr.setAttribute("data-zc-linha", "1");
+          });
+        });
+      }
+      function marcarListas() {
+        document.querySelectorAll("main button.w-full.text-left").forEach(function (b) {
+          if (!b.hasAttribute("data-zc-lucro") && /Acumulado após/.test(b.textContent)) b.setAttribute("data-zc-lucro", "1");
+        });
+      }
+      document.addEventListener("click", function (e) {
+        if (!window.matchMedia("(max-width: 767px)").matches) return;
+        var alvo = e.target;
+        var tr = alvo.closest && alvo.closest("tr[data-zc-linha]");
+        if (tr) {
+          if (!alvo.closest(".zc-resumo")) return; // botões dos detalhes funcionam normalmente
+          e.preventDefault(); e.stopPropagation();
+          if (tr.hasAttribute("data-zc-aberto")) tr.removeAttribute("data-zc-aberto"); else tr.setAttribute("data-zc-aberto", "1");
+          return;
+        }
+      }, true);
+      var agendado = false;
+      function ajustarTudo() {
+        agendado = false;
+        document.querySelectorAll('input[type="file"][accept*=".backup"]').forEach(function (el) { el.removeAttribute("accept"); });
+        document.querySelectorAll("table").forEach(ajustarTabela);
+        marcarListas();
+      }
+      new MutationObserver(function () {
+        if (!agendado) { agendado = true; requestAnimationFrame(ajustarTudo); }
+      }).observe(document.documentElement, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ["accept"] });
+    })();
+  </script>
+  <script src="app.js"></script>
+</body>
+</html>
