@@ -78,6 +78,9 @@
       .zc-r-nome { flex: 1 1 0; min-width: 0; font-size: 14px; font-weight: 500; color: #1e293b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
       .zc-r-data { font-size: 12px; color: #64748b; white-space: nowrap; }
       .zc-r-data.zc-alerta { color: #b42318; font-weight: 500; }
+      .zc-r-sub { display: block; margin-top: 2px; font-size: 12px; font-weight: 500; color: #64748b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .zc-r-sub[data-tom="pendente"] { color: #b45309; }
+      .zc-r-sub[data-tom="alerta"] { color: #b42318; }
       .zc-r-valor { font-size: 13px; font-weight: 600; white-space: nowrap; text-align: right; min-width: 84px; color: #1e293b; }
       .zc-r-seta { flex-shrink: 0; width: 28px; height: 28px; border: 1px solid #dbe1e7; border-radius: 6px; display: flex; align-items: center; justify-content: center; color: #64748b; }
       .zc-r-seta svg { transition: transform .15s; }
@@ -214,14 +217,18 @@
             var mD = (cD.textContent || "").match(/\d{2}\/\d{2}\/\d{4}/), data = mD ? mD[0] : "";
             var mV = (cV.textContent || "").replace(/\s+/g, " ").match(/[-−+]?\s?R\$\s?[\d.,]+/), valor = mV ? mV[0] : primeiraLinha(cV);
             var texto = (tr.textContent || "").toLowerCase();
-            var alerta = /atrasad|devolvid|em atraso|vencid/.test(texto);
+            // Com linha extra (data-zc-sub), o aviso fica nela; a data só fica
+            // vermelha se ela mesma já passou.
+            var alerta = !tr.hasAttribute("data-zc-sub") && /atrasad|devolvid|em atraso|vencid/.test(texto);
             var iS = indice(rotulos, ["Status", "Situação"]), cS = iS >= 0 ? celulas[iS] : null;
             if (!alerta && data && cS && /^aberto$/i.test((cS.textContent || "").trim())) {
               var iso = data.slice(6) + "-" + data.slice(3, 5) + "-" + data.slice(0, 2);
               if (iso < hoje) alerta = true;
             }
             var cor = corDoValor(cV);
-            var chave = nome + "|" + data + "|" + valor + "|" + alerta + "|" + cor;
+            // Linha extra opcional no resumo (ex.: tipo de pagamento das Obrigações).
+            var sub = tr.getAttribute("data-zc-sub") || "", tom = tr.getAttribute("data-zc-sub-tom") || "";
+            var chave = nome + "|" + data + "|" + valor + "|" + alerta + "|" + cor + "|" + sub + "|" + tom;
             var resumo = tr.querySelector(":scope > td.zc-resumo");
             if (!resumo) {
               resumo = document.createElement("td");
@@ -232,6 +239,7 @@
               resumo.setAttribute("data-chave", chave);
               resumo.innerHTML = '<span class="zc-r-nome"></span><span class="zc-r-data"></span><span class="zc-r-valor"></span><span class="zc-r-seta" aria-label="Mostrar detalhes">' + SETA + "</span>";
               resumo.children[0].textContent = nome;
+              if (sub) { var el = document.createElement("small"); el.className = "zc-r-sub"; if (tom) el.setAttribute("data-tom", tom); el.textContent = sub; resumo.children[0].appendChild(el); }
               resumo.children[1].textContent = data;
               if (alerta) resumo.children[1].classList.add("zc-alerta");
               resumo.children[2].textContent = valor;
