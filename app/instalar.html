@@ -10,6 +10,7 @@
 <meta property="og:image" content="https://hbtc2017-max.github.io/atualizacoes-zenite/app/icones/icone-512.png">
 <meta name="theme-color" content="#0b1220">
 <link rel="manifest" href="manifest.webmanifest">
+<script data-goatcounter="https://zenittecapital.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 <link rel="icon" href="icones/icone-192.png">
 <link rel="apple-touch-icon" href="icones/icone-180.png">
 <style>
@@ -75,8 +76,8 @@
   <details>
     <summary>Outras formas de instalar</summary>
     <a href="./">Usar direto no navegador<small>Abre o app sem instalar</small></a>
-    <a href="../android/ZENITTE-CAPITAL.apk" download>Android: baixar o arquivo APK<small>4,6 MB · para quem prefere o instalador</small></a>
-    <a href="https://github.com/hbtc2017-max/atualizacoes-zenite/releases/download/V1.7.17/ZENITTE-CAPITAL-Setup-1.7.17.exe">Windows: baixar o instalador<small>120 MB · versão 1.7.17</small></a>
+    <a href="../android/ZENITTE-CAPITAL.apk" download onclick="new Image().src='https://zenittecapital.goatcounter.com/count?e=true&p=baixou-apk'">Android: baixar o arquivo APK<small>4,6 MB · para quem prefere o instalador</small></a>
+    <a href="https://github.com/hbtc2017-max/atualizacoes-zenite/releases/download/V1.7.17/ZENITTE-CAPITAL-Setup-1.7.17.exe" onclick="new Image().src='https://zenittecapital.goatcounter.com/count?e=true&p=baixou-instalador-windows'">Windows: baixar o instalador<small>120 MB · versão 1.7.17</small></a>
   </details>
 
   <p class="rodape"><a href="../privacidade.html">Privacidade</a> · <a href="../suporte.html">Suporte</a></p>
@@ -95,7 +96,13 @@
 
 <script>
 (function () {
+  // Contagem anônima (GoatCounter): só nomes de eventos, nenhum dado pessoal.
+  function conta(nome) {
+    try { new Image().src = "https://zenittecapital.goatcounter.com/count?e=true&p=" + encodeURIComponent(nome) + "&rnd=" + Math.random().toString(36).slice(2); } catch (_e) {}
+  }
   var ua = navigator.userAgent || "";
+  var de = (new URLSearchParams(location.search).get("de") || "").toLowerCase().replace(/[^a-z0-9-]/g, "").slice(0, 20);
+  if (!de) de = /TikTok|musical_ly|Bytedance/i.test(ua) ? "tiktok" : /Instagram/i.test(ua) ? "instagram" : /FBAN|FBAV/i.test(ua) ? "facebook" : "direto";
   var ios = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
   var android = /Android/i.test(ua);
   var appInterno = /FBAN|FBAV|FB_IAB|Instagram|TikTok|musical_ly|Bytedance|BytedanceWebview|Line\/|Snapchat|; wv\)/i.test(ua);
@@ -104,6 +111,8 @@
   var nota = document.getElementById("nota");
   var msg = document.getElementById("mensagem");
   var pedido = null;
+  var aparelho = ios ? "iphone" : android ? "android" : "computador";
+  if (!instalado) try { if (!sessionStorage.getItem("zc-visita")) { sessionStorage.setItem("zc-visita", "1"); conta("origem-" + de); } } catch (_e) {}
 
   function mostrar(html, classe) { msg.innerHTML = '<div class="' + (classe || "aviso") + '">' + html + "</div>"; }
   function pronto() {
@@ -115,9 +124,16 @@
     navigator.serviceWorker.register("sw.js").catch(function () {});
   }
 
-  if (instalado) { location.replace("./"); return; }
+  if (instalado) {
+    var jaContou = false;
+    try { jaContou = localStorage.getItem("zc-primeiro-uso") === "1"; localStorage.setItem("zc-primeiro-uso", "1"); } catch (_e) {}
+    if (!jaContou) { conta("instalado-primeiro-uso-" + aparelho); setTimeout(function () { location.replace("./"); }, 500); }
+    else location.replace("./");
+    return;
+  }
 
   if (appInterno) {
+    conta("abriu-dentro-de-app-" + de);
     botao.textContent = ios ? "Abrir no Safari" : "Abrir no navegador";
     nota.innerHTML = "Você está dentro de outro app. Para instalar, toque em <b>⋯</b> (canto da tela) e escolha <b>" + (ios ? "Abrir no Safari" : "Abrir no navegador") + "</b>.";
     botao.onclick = function () {
@@ -149,20 +165,22 @@
       document.getElementById("frase1").innerHTML = "O menu não abriu? Use o ícone de compartilhar <b>⬆</b> do navegador.";
       bc.onclick = function (ev) {
         ev.stopPropagation();
+        conta("iphone-abriu-menu");
         navigator.share({ title: "ZENITTE CAPITAL", url: location.href.split("?")[0] }).catch(function () {});
       };
     } else { bc.style.display = "none"; }
     var guia = document.getElementById("guia");
     if (!pos) document.getElementById("seta").style.display = "none";
-    botao.onclick = function () { guia.className = "aberto " + pos; };
+    botao.onclick = function () { conta("clique-instalar-iphone"); guia.className = "aberto " + pos; };
     return;
   }
 
   // Android e computador (Chrome / Edge)
   if (!android) { botao.textContent = "Instalar no computador"; nota.textContent = "Instala em 2 cliques, sem baixar o instalador."; }
   window.addEventListener("beforeinstallprompt", function (ev) { ev.preventDefault(); pedido = ev; });
-  window.addEventListener("appinstalled", pronto);
+  window.addEventListener("appinstalled", function () { conta("instalou-" + aparelho); pronto(); });
   botao.onclick = function () {
+    conta("clique-instalar-" + aparelho + (pedido ? "" : "-sem-janela"));
     if (pedido) {
       pedido.prompt();
       pedido.userChoice.then(function (r) { if (r && r.outcome === "accepted") pronto(); }).catch(function () {});
