@@ -81,7 +81,7 @@
 <div id="guia" role="dialog" aria-label="Como instalar no iPhone">
   <div class="caixa">
     <button class="fechar" aria-label="Fechar" onclick="document.getElementById('guia').classList.remove('aberto')">×</button>
-    <div class="passo"><span class="num">1</span><div>Toque em <b>Compartilhar</b> <span class="ico"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 12v8h14v-8"/></svg></span> na barra do Safari.<div style="font-size:14px;color:#94a3b8;margin-top:4px">Não está vendo? Toque em <b>⋯</b> primeiro.</div></div></div>
+    <div class="passo"><span class="num">1</span><div>Toque em <b>Compartilhar</b> <span class="ico"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 12v8h14v-8"/></svg></span> (quadrado com seta para cima).<div id="onde" style="font-size:14px;color:#94a3b8;margin-top:4px">Não está vendo? Toque em <b>⋯</b> primeiro.</div></div></div>
     <div class="passo"><span class="num">2</span><div>Toque em <b>Adicionar à Tela de Início</b>.</div></div>
     <div class="passo" style="margin-bottom:0"><span class="num">3</span><div>Toque em <b>Adicionar</b>. Pronto!</div></div>
   </div>
@@ -131,8 +131,8 @@
     nota.textContent = "3 toques, sem baixar arquivos.";
     botao.onclick = function () {
       if (iosOutroNavegador) {
-        mostrar("No iPhone, a instalação é feita pelo <b>Safari</b>. Copie este link e abra no Safari:<br><b>hbtc2017-max.github.io/atualizacoes-zenite</b>");
-        return;
+        document.getElementById("seta").style.display = "none";
+        document.getElementById("onde").innerHTML = "Fica na barra do navegador (em cima ou embaixo). Não está vendo? Toque em <b>⋯</b> primeiro.";
       }
       document.getElementById("guia").classList.add("aberto");
     };
