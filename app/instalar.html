@@ -145,6 +145,8 @@
     document.getElementById("frase1").textContent = "Se o menu não abrir: " + frase.charAt(0).toLowerCase() + frase.slice(1) + ".";
     var bc = document.getElementById("compartilhar");
     if (navigator.share) {
+      pos = ""; document.getElementById("seta").style.display = "none";
+      document.getElementById("frase1").innerHTML = "O menu não abriu? Use o ícone de compartilhar <b>⬆</b> do navegador.";
       bc.onclick = function (ev) {
         ev.stopPropagation();
         navigator.share({ title: "ZENITTE CAPITAL", url: location.href.split("?")[0] }).catch(function () {});
