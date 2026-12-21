@@ -36,17 +36,21 @@
   .rodape{color:#64748b;font-size:12px;margin-top:22px}
   .rodape a{color:#94a3b8}
   /* guia do iPhone */
-  #guia{position:fixed;inset:0;background:rgba(2,6,23,.82);display:none;z-index:10;color:#fff}
+  #guia{position:fixed;inset:0;background:rgba(2,6,23,.78);display:none;z-index:10;color:#fff}
   #guia.aberto{display:block}
-  #guia .caixa{position:absolute;left:18px;right:18px;top:18%;background:#0f172a;border:1px solid #10b981;border-radius:18px;padding:20px;text-align:left;font-size:18px;line-height:1.5}
-  #guia .passo{display:flex;gap:12px;align-items:flex-start;margin-bottom:14px}
-  #guia .num{flex:none;width:30px;height:30px;border-radius:50%;background:#10b981;color:#0b1220;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:16px}
-  #guia .ico{display:inline-flex;vertical-align:-5px;width:24px;height:24px}
-  #guia .ico svg{width:24px;height:24px;stroke:#60a5fa;fill:none;stroke-width:2}
-  #guia .fechar{position:absolute;top:10px;right:12px;background:none;border:0;color:#94a3b8;font-size:26px}
-  #seta{position:absolute;left:50%;bottom:calc(58px + env(safe-area-inset-bottom));transform:translateX(-50%);animation:desce .8s ease-in-out infinite alternate}
-  #seta svg{width:54px;height:54px;fill:#10b981}
-  @keyframes desce{from{transform:translate(-50%,0)}to{transform:translate(-50%,14px)}}
+  #seta{position:absolute}
+  #seta svg{width:70px;height:70px;fill:#10b981;filter:drop-shadow(0 0 10px rgba(16,185,129,.6))}
+  #guia.topo #seta{top:8px;animation:sobe .7s ease-in-out infinite alternate}
+  #guia.base #seta{bottom:calc(8px + env(safe-area-inset-bottom));animation:desce .7s ease-in-out infinite alternate}
+  #guia.topo #seta svg{transform:rotate(180deg)}
+  #guia.esq #seta{left:6px}
+  #guia.dir #seta{right:6px}
+  #guia.meio #seta{left:50%;margin-left:-35px}
+  @keyframes sobe{from{transform:translateY(12px)}to{transform:translateY(0)}}
+  @keyframes desce{from{transform:translateY(-12px)}to{transform:translateY(0)}}
+  #balao{position:absolute;left:20px;right:20px;top:34%;background:#0f172a;border:2px solid #10b981;border-radius:20px;padding:22px;text-align:center}
+  #balao .item{display:flex;justify-content:space-between;align-items:center;background:#fff;color:#111;border-radius:12px;padding:14px 16px;margin-top:8px;font-size:17px;font-weight:600;text-align:left}
+  #balao .mais{border:2px solid #111;border-radius:6px;width:24px;height:24px;display:inline-flex;align-items:center;justify-content:center;font-weight:700}
   .esconde{display:none!important}
 </style>
 </head>
@@ -78,14 +82,15 @@
   <p class="rodape"><a href="../privacidade.html">Privacidade</a> · <a href="../suporte.html">Suporte</a></p>
 </main>
 
-<div id="guia" role="dialog" aria-label="Como instalar no iPhone">
-  <div class="caixa">
-    <button class="fechar" aria-label="Fechar" onclick="document.getElementById('guia').classList.remove('aberto')">×</button>
-    <div class="passo"><span class="num">1</span><div>Toque em <b>Compartilhar</b> <span class="ico"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 12v8h14v-8"/></svg></span> (quadrado com seta para cima).<div id="onde" style="font-size:14px;color:#94a3b8;margin-top:4px">Não está vendo? Toque em <b>⋯</b> primeiro.</div></div></div>
-    <div class="passo"><span class="num">2</span><div>Toque em <b>Adicionar à Tela de Início</b>.</div></div>
-    <div class="passo" style="margin-bottom:0"><span class="num">3</span><div>Toque em <b>Adicionar</b>. Pronto!</div></div>
-  </div>
+<div id="guia" role="dialog" aria-label="Como instalar no iPhone" onclick="if(event.target===this)this.classList.remove('aberto')">
   <div id="seta"><svg viewBox="0 0 24 24"><path d="M10 3h4v11h4l-6 7-6-7h4z"/></svg></div>
+  <div id="balao">
+    <button id="compartilhar" class="principal" style="font-size:22px">Clique aqui</button>
+    <div style="margin-top:16px;font-size:16px;color:#cbd5e1">No menu que abrir, toque em:</div>
+    <div class="item">Adicionar à Tela de Início <span class="mais">+</span></div>
+    <div style="margin-top:12px;font-size:15px;color:#cbd5e1">e depois em <b>Adicionar</b>. Pronto!</div>
+    <div id="frase1" style="margin-top:16px;font-size:14px;color:#94a3b8;line-height:1.4"></div>
+  </div>
 </div>
 
 <script>
@@ -94,7 +99,6 @@
   var ios = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
   var android = /Android/i.test(ua);
   var appInterno = /FBAN|FBAV|FB_IAB|Instagram|TikTok|musical_ly|Bytedance|BytedanceWebview|Line\/|Snapchat|; wv\)/i.test(ua);
-  var iosOutroNavegador = ios && /CriOS|FxiOS|EdgiOS|OPiOS|GSA\//.test(ua);
   var instalado = window.matchMedia && window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
   var botao = document.getElementById("instalar");
   var nota = document.getElementById("nota");
@@ -128,14 +132,27 @@
 
   if (ios) {
     botao.textContent = "Instalar no iPhone";
-    nota.textContent = "3 toques, sem baixar arquivos.";
-    botao.onclick = function () {
-      if (iosOutroNavegador) {
-        document.getElementById("seta").style.display = "none";
-        document.getElementById("onde").innerHTML = "Fica na barra do navegador (em cima ou embaixo). Não está vendo? Toque em <b>⋯</b> primeiro.";
-      }
-      document.getElementById("guia").classList.add("aberto");
-    };
+    nota.textContent = "Sem baixar arquivos.";
+    // onde fica o botão Compartilhar em cada navegador do iPhone
+    var pos = "", frase = "";
+    var vSafari = (ua.match(/Version\/(\d+)/) || [])[1] | 0;
+    if (/EdgiOS/.test(ua)) { pos = "topo esq"; frase = "Toque no botão Compartilhar aqui em cima"; }
+    else if (/CriOS/.test(ua)) { pos = "topo dir"; frase = "Toque no botão Compartilhar na barra de endereço, aqui em cima"; }
+    else if (/FxiOS/.test(ua)) { pos = "base dir"; frase = "Toque no menu ☰ aqui embaixo e depois em Compartilhar"; }
+    else if (/GSA\/|OPiOS/.test(ua)) { pos = ""; frase = "Toque no botão Compartilhar do navegador"; }
+    else if (vSafari >= 26) { pos = "base dir"; frase = "Toque em ••• aqui embaixo e depois em Compartilhar"; }
+    else { pos = "base meio"; frase = "Toque no botão Compartilhar aqui embaixo"; }
+    document.getElementById("frase1").textContent = "Se o menu não abrir: " + frase.charAt(0).toLowerCase() + frase.slice(1) + ".";
+    var bc = document.getElementById("compartilhar");
+    if (navigator.share) {
+      bc.onclick = function (ev) {
+        ev.stopPropagation();
+        navigator.share({ title: "ZENITTE CAPITAL", url: location.href.split("?")[0] }).catch(function () {});
+      };
+    } else { bc.style.display = "none"; }
+    var guia = document.getElementById("guia");
+    if (!pos) document.getElementById("seta").style.display = "none";
+    botao.onclick = function () { guia.className = "aberto " + pos; };
     return;
   }
 
