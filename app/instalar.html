@@ -132,6 +132,19 @@
     return;
   }
 
+  var APP_STORE = "https://apps.apple.com/br/app/zenitte-capital/id6846854445";
+  if (ios) {
+    botao.textContent = "Baixar na App Store";
+    nota.textContent = "Grátis na App Store · 1 toque";
+    botao.onclick = function () { conta("clique-app-store"); location.href = APP_STORE; };
+    var outras = document.querySelector("details");
+    var guia = document.createElement("a"); guia.href = "#"; guia.innerHTML = "iPhone: instalar pelo navegador<small>Sem passar pela App Store</small>";
+    guia.onclick = function (ev) { ev.preventDefault(); iphoneNavegador(); };
+    outras.insertBefore(guia, outras.querySelector("a"));
+    if (appInterno) conta("abriu-dentro-de-app-" + de);
+    return;
+  }
+
   if (appInterno) {
     conta("abriu-dentro-de-app-" + de);
     botao.textContent = ios ? "Abrir no Safari" : "Abrir no navegador";
@@ -146,9 +159,7 @@
     return;
   }
 
-  if (ios) {
-    botao.textContent = "Instalar no iPhone";
-    nota.textContent = "Sem baixar arquivos.";
+  function iphoneNavegador() {
     // onde fica o botão Compartilhar em cada navegador do iPhone
     var pos = "", frase = "";
     var vSafari = (ua.match(/Version\/(\d+)/) || [])[1] | 0;
@@ -171,8 +182,7 @@
     } else { bc.style.display = "none"; }
     var guia = document.getElementById("guia");
     if (!pos) document.getElementById("seta").style.display = "none";
-    botao.onclick = function () { conta("clique-instalar-iphone"); guia.className = "aberto " + pos; };
-    return;
+    conta("clique-instalar-iphone"); guia.className = "aberto " + pos;
   }
 
   // Android e computador (Chrome / Edge)
