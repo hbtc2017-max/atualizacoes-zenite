@@ -2,7 +2,7 @@
 // aparelho para abrir sem internet. Os DADOS não passam por aqui: ficam no
 // IndexedDB do aparelho. A versão é carimbada por empacotar-pwa.js; quando
 // muda, o aparelho baixa a nova versão e a usa na próxima abertura.
-const VERSAO = "1.7.17-web.202612202022";
+const VERSAO = "1.7.17-web.202612251736";
 const CACHE = `zenitte-${VERSAO}`;
 const ARQUIVOS = ["./", "index.html", "app.js", "sql-wasm.wasm", "tw-output.css", "manifest.webmanifest", "icones/icone-180.png", "icones/icone-192.png", "icones/icone-512.png"];
 
