@@ -2,8 +2,8 @@
 // aparelho para abrir sem internet. Os DADOS não passam por aqui: ficam no
 // IndexedDB do aparelho. A versão é carimbada por empacotar-pwa.js; quando
 // muda, o aparelho baixa a nova versão e a usa na próxima abertura.
-const VERSAO = "1.7.17-web.202612201929";
-const CACHE = `zteste-${VERSAO}`;
+const VERSAO = "1.7.18-web.202612280116";
+const CACHE = `zenitte-${VERSAO}`;
 const ARQUIVOS = ["./", "index.html", "app.js", "sql-wasm.wasm", "tw-output.css", "manifest.webmanifest", "icones/icone-180.png", "icones/icone-192.png", "icones/icone-512.png"];
 
 self.addEventListener("install", (ev) => {
@@ -13,7 +13,7 @@ self.addEventListener("install", (ev) => {
 self.addEventListener("activate", (ev) => {
   ev.waitUntil(
     caches.keys()
-      .then((nomes) => Promise.all(nomes.filter((n) => n.startsWith("zteste-") && n !== CACHE).map((n) => caches.delete(n))))
+      .then((nomes) => Promise.all(nomes.filter((n) => n.startsWith("zenitte-") && n !== CACHE).map((n) => caches.delete(n))))
       .then(() => self.clients.claim())
   );
 });
